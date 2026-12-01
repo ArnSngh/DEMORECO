@@ -26,6 +26,7 @@ htmlcov/
 *.log
 *.joblib
 *.pkl
+evaluation/results.jsonl
 
 # Editor and operating-system files
 .vscode/

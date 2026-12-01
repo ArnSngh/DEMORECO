@@ -1,4 +1,5 @@
 from pathlib import Path
+from numbers import Integral
 
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
@@ -57,6 +58,11 @@ class RecommendationService:
         return cls(movies)
 
     def recommend_by_query(self, query: str, limit: int = 10) -> list[str]:
+        return [
+            movie["title"] for movie in self.search_by_query(query, limit=limit)
+        ]
+
+    def search_by_query(self, query: str, limit: int = 10) -> list[dict]:
         normalized_query = query.strip()
         if not normalized_query or limit <= 0 or self._title_matrix is None:
             return []
@@ -69,7 +75,33 @@ class RecommendationService:
             if scores[position] > 0
         ]
         movie_indices = [self._title_indices[position] for position in ranked_positions]
-        return self.movies["title"].iloc[movie_indices].tolist()
+        return [
+            self._movie_record(index, float(scores[position]))
+            for position, index in zip(ranked_positions, movie_indices)
+        ]
+
+    def _movie_record(self, index: int, score: float) -> dict:
+        row = self.movies.iloc[index]
+        movie_id = row.get("id")
+        if pd.isna(movie_id):
+            movie_id = None
+        elif isinstance(movie_id, Integral):
+            movie_id = int(movie_id)
+        elif isinstance(movie_id, float) and movie_id.is_integer():
+            movie_id = int(movie_id)
+        return {
+            "tmdb_id": movie_id,
+            "title": row["title"],
+            "genres": self._metadata_text(row.get("genres", "")),
+            "overview": self._metadata_text(row.get("overview", "")),
+            "score": score,
+        }
+
+    @staticmethod
+    def _metadata_text(value) -> str:
+        if value is None or pd.isna(value):
+            return ""
+        return str(value)
 
     def contains_title(self, movie_title: str) -> bool:
         return bool(self._matching_title_indices(movie_title))

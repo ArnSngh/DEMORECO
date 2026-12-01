@@ -1,0 +1,738 @@
+[
+  {
+    "query": "animated toys and friendship",
+    "relevant_tmdb_ids": [
+      862,
+      863,
+      10193
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "space explorers, alien worlds, and interstellar travel",
+    "relevant_tmdb_ids": [
+      19995,
+      157336,
+      13475,
+      118340
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "dark crime-fighting superhero in Gotham",
+    "relevant_tmdb_ids": [
+      155,
+      272,
+      268,
+      364
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "a clownfish searches the ocean for his missing son",
+    "relevant_tmdb_ids": [
+      12
+    ],
+    "genre": "Family"
+  },
+  {
+    "query": "A corporate thief enters people's dreams to plant an idea.",
+    "relevant_tmdb_ids": [
+      27205
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "Gotham's masked vigilante faces a chaotic criminal who turns the city against itself.",
+    "relevant_tmdb_ids": [
+      155
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "A marine on Pandora must choose between his mission and the Na'vi people.",
+    "relevant_tmdb_ids": [
+      19995
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "A team of heroes unites to stop an alien force from invading Earth.",
+    "relevant_tmdb_ids": [
+      24428
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "A sarcastic mercenary seeks revenge after an experiment changes his life.",
+    "relevant_tmdb_ids": [
+      293660
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "A clever pirate battles a cursed crew to rescue a kidnapped governor's daughter.",
+    "relevant_tmdb_ids": [
+      22
+    ],
+    "genre": "Action"
+  },
+  {
+    "query": "Astronauts travel through a wormhole to find humanity a new home.",
+    "relevant_tmdb_ids": [
+      157336
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "Cosmic misfits protect a powerful orb from a dangerous warlord.",
+    "relevant_tmdb_ids": [
+      118340
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "Teenagers from a dystopian nation fight in a televised survival contest.",
+    "relevant_tmdb_ids": [
+      70160
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "A lone driver crosses a wasteland while helping prisoners escape a tyrant.",
+    "relevant_tmdb_ids": [
+      76341
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "An armored inventor rebuilds himself after an attack destroys his home.",
+    "relevant_tmdb_ids": [
+      68721
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "An armored genius faces a rival while the government demands his technology.",
+    "relevant_tmdb_ids": [
+      10138
+    ],
+    "genre": "Adventure"
+  },
+  {
+    "query": "An elderly widower lifts his home with balloons to fulfill a lifelong travel dream.",
+    "relevant_tmdb_ids": [
+      14160
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "A girl's emotions struggle to guide her after her family moves to a new city.",
+    "relevant_tmdb_ids": [
+      150540
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "A villain plans to steal the moon but changes after caring for three sisters.",
+    "relevant_tmdb_ids": [
+      20352
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "A lonely trash-compacting robot on abandoned Earth falls for a visiting probe.",
+    "relevant_tmdb_ids": [
+      10681
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "A boy and an inflatable healthcare robot team up with friends to solve a tragedy.",
+    "relevant_tmdb_ids": [
+      177572
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "A young lion returns to claim his kingdom from the uncle who betrayed his family.",
+    "relevant_tmdb_ids": [
+      8587
+    ],
+    "genre": "Animation"
+  },
+  {
+    "query": "A kind-hearted man experiences major moments in American history despite his low IQ.",
+    "relevant_tmdb_ids": [
+      13
+    ],
+    "genre": "Comedy"
+  },
+  {
+    "query": "A stockbroker grows rich through fraud and excess before investigators close in.",
+    "relevant_tmdb_ids": [
+      106646
+    ],
+    "genre": "Comedy"
+  },
+  {
+    "query": "Friends wake after a wild bachelor party with no memory and a missing groom.",
+    "relevant_tmdb_ids": [
+      18785
+    ],
+    "genre": "Comedy"
+  },
+  {
+    "query": "A teenager travels to 1955 and risks erasing his parents' first meeting.",
+    "relevant_tmdb_ids": [
+      105
+    ],
+    "genre": "Comedy"
+  },
+  {
+    "query": "Two monsters who scare children discover a little girl in their workplace.",
+    "relevant_tmdb_ids": [
+      585
+    ],
+    "genre": "Comedy"
+  },
+  {
+    "query": "A cowboy toy fears being replaced when a space ranger arrives for a birthday.",
+    "relevant_tmdb_ids": [
+      862
+    ],
+    "genre": "Comedy"
+  },
+  {
+    "query": "A masked hero returns to Gotham to confront a terrorist after years away.",
+    "relevant_tmdb_ids": [
+      49026
+    ],
+    "genre": "Crime"
+  },
+  {
+    "query": "Interwoven stories of hitmen, a boxer and gangsters unfold in Los Angeles.",
+    "relevant_tmdb_ids": [
+      680
+    ],
+    "genre": "Crime"
+  },
+  {
+    "query": "A banker wrongly imprisoned forms a friendship and patiently plans an escape.",
+    "relevant_tmdb_ids": [
+      278
+    ],
+    "genre": "Crime"
+  },
+  {
+    "query": "Incarcerated supervillains are recruited for a dangerous government mission.",
+    "relevant_tmdb_ids": [
+      297761
+    ],
+    "genre": "Crime"
+  },
+  {
+    "query": "A wealthy orphan trains to fight the corruption that destroyed his city.",
+    "relevant_tmdb_ids": [
+      272
+    ],
+    "genre": "Crime"
+  },
+  {
+    "query": "An aging crime-family leader passes power to his reluctant youngest son.",
+    "relevant_tmdb_ids": [
+      238
+    ],
+    "genre": "Crime"
+  },
+  {
+    "query": "A filmmaker eats only fast food for a month to investigate its health effects.",
+    "relevant_tmdb_ids": [
+      9372
+    ],
+    "genre": "Documentary"
+  },
+  {
+    "query": "A documentarian examines gun violence and America's debate over firearms.",
+    "relevant_tmdb_ids": [
+      1430
+    ],
+    "genre": "Documentary"
+  },
+  {
+    "query": "Stunt performers stage outrageous pranks and dangerous dares in 3D.",
+    "relevant_tmdb_ids": [
+      16290
+    ],
+    "genre": "Documentary"
+  },
+  {
+    "query": "A filmmaker criticizes the U.S. government's actions after September 11.",
+    "relevant_tmdb_ids": [
+      1777
+    ],
+    "genre": "Documentary"
+  },
+  {
+    "query": "Follow emperor penguins across Antarctica during their annual breeding journey.",
+    "relevant_tmdb_ids": [
+      1667
+    ],
+    "genre": "Documentary"
+  },
+  {
+    "query": "A freed enslaved man and a bounty hunter travel to rescue his wife from a plantation owner.",
+    "relevant_tmdb_ids": [
+      68718
+    ],
+    "genre": "Drama"
+  },
+  {
+    "query": "An insomniac office worker and a soap salesman create a secret underground fight club.",
+    "relevant_tmdb_ids": [
+      550
+    ],
+    "genre": "Drama"
+  },
+  {
+    "query": "An elderly survivor recounts a doomed ocean-liner voyage and a youthful romance.",
+    "relevant_tmdb_ids": [
+      597
+    ],
+    "genre": "Drama"
+  },
+  {
+    "query": "An astronaut stranded on Mars uses science and ingenuity to survive until rescue.",
+    "relevant_tmdb_ids": [
+      286217
+    ],
+    "genre": "Drama"
+  },
+  {
+    "query": "Jewish American soldiers carry out a mission against Nazi leaders in occupied France.",
+    "relevant_tmdb_ids": [
+      16869
+    ],
+    "genre": "Drama"
+  },
+  {
+    "query": "An orphaned boy learns he is a wizard and is invited to study at Hogwarts.",
+    "relevant_tmdb_ids": [
+      671
+    ],
+    "genre": "Family"
+  },
+  {
+    "query": "A clownfish crosses the ocean with an absent-minded fish to find his kidnapped son.",
+    "relevant_tmdb_ids": [
+      12
+    ],
+    "genre": "Family"
+  },
+  {
+    "query": "A young wizard befriends a time-traveling fugitive during another year at Hogwarts.",
+    "relevant_tmdb_ids": [
+      673
+    ],
+    "genre": "Family"
+  },
+  {
+    "query": "Mysterious attacks at a wizarding school lead a boy to investigate an old chamber.",
+    "relevant_tmdb_ids": [
+      672
+    ],
+    "genre": "Family"
+  },
+  {
+    "query": "A student wizard enters a dangerous magical tournament as an old enemy returns.",
+    "relevant_tmdb_ids": [
+      674
+    ],
+    "genre": "Family"
+  },
+  {
+    "query": "A hobbit inherits a dangerous ring and sets out to destroy it with a fellowship.",
+    "relevant_tmdb_ids": [
+      120
+    ],
+    "genre": "Fantasy"
+  },
+  {
+    "query": "A reluctant hobbit joins a wizard and dwarves on a quest to reclaim a mountain kingdom.",
+    "relevant_tmdb_ids": [
+      49051
+    ],
+    "genre": "Fantasy"
+  },
+  {
+    "query": "The last members of a fellowship battle evil as an heir to a throne rises.",
+    "relevant_tmdb_ids": [
+      122
+    ],
+    "genre": "Fantasy"
+  },
+  {
+    "query": "Two hobbits continue toward Mordor while their companions search for a captive friend.",
+    "relevant_tmdb_ids": [
+      121
+    ],
+    "genre": "Fantasy"
+  },
+  {
+    "query": "Gotham's vigilante challenges a powerful alien hero, fearing unchecked power.",
+    "relevant_tmdb_ids": [
+      209112
+    ],
+    "genre": "Fantasy"
+  },
+  {
+    "query": "A British codebreaker races to crack Nazi communications during World War II.",
+    "relevant_tmdb_ids": [
+      205596
+    ],
+    "genre": "History"
+  },
+  {
+    "query": "A captain leads a small unit behind enemy lines to rescue a soldier after D-Day.",
+    "relevant_tmdb_ids": [
+      857
+    ],
+    "genre": "History"
+  },
+  {
+    "query": "A German industrialist risks his fortune to save Jewish workers during the Holocaust.",
+    "relevant_tmdb_ids": [
+      424
+    ],
+    "genre": "History"
+  },
+  {
+    "query": "A free Black man is kidnapped and sold into slavery in the pre-Civil War South.",
+    "relevant_tmdb_ids": [
+      76203
+    ],
+    "genre": "History"
+  },
+  {
+    "query": "A Scottish warrior leads a rebellion after English soldiers kill his wife.",
+    "relevant_tmdb_ids": [
+      197
+    ],
+    "genre": "History"
+  },
+  {
+    "query": "A former UN investigator protects his family during a fast-spreading zombie outbreak.",
+    "relevant_tmdb_ids": [
+      72190
+    ],
+    "genre": "Horror"
+  },
+  {
+    "query": "A scientist immune to a plague lives alone in New York with his dog.",
+    "relevant_tmdb_ids": [
+      6479
+    ],
+    "genre": "Horror"
+  },
+  {
+    "query": "A spaceship crew investigates a distress signal and encounters a deadly alien.",
+    "relevant_tmdb_ids": [
+      348
+    ],
+    "genre": "Horror"
+  },
+  {
+    "query": "A winter hotel caretaker descends into madness while his family is trapped with him.",
+    "relevant_tmdb_ids": [
+      694
+    ],
+    "genre": "Horror"
+  },
+  {
+    "query": "Two mismatched survivors navigate a zombie apocalypse with rules and dark humor.",
+    "relevant_tmdb_ids": [
+      19908
+    ],
+    "genre": "Horror"
+  },
+  {
+    "query": "A college freshman joins an all-women a cappella group to compete against campus rivals.",
+    "relevant_tmdb_ids": [
+      114150
+    ],
+    "genre": "Music"
+  },
+  {
+    "query": "An a cappella team returns to competition after a public performance goes wrong.",
+    "relevant_tmdb_ids": [
+      254470
+    ],
+    "genre": "Music"
+  },
+  {
+    "query": "A shy groom-to-be accidentally marries a deceased bride in a stop-motion fantasy.",
+    "relevant_tmdb_ids": [
+      3933
+    ],
+    "genre": "Music"
+  },
+  {
+    "query": "An ex-prisoner in 19th-century France seeks redemption as an inspector pursues him.",
+    "relevant_tmdb_ids": [
+      82695
+    ],
+    "genre": "Music"
+  },
+  {
+    "query": "A baker and his wife enter a magical forest to break a witch's curse.",
+    "relevant_tmdb_ids": [
+      224141
+    ],
+    "genre": "Music"
+  },
+  {
+    "query": "A federal marshal investigates a patient's disappearance from an island asylum.",
+    "relevant_tmdb_ids": [
+      11324
+    ],
+    "genre": "Mystery"
+  },
+  {
+    "query": "A husband's story becomes suspect after his wife vanishes and media attention grows.",
+    "relevant_tmdb_ids": [
+      210577
+    ],
+    "genre": "Mystery"
+  },
+  {
+    "query": "A brilliant detective and his doctor partner unravel a deadly plot in Victorian London.",
+    "relevant_tmdb_ids": [
+      10528
+    ],
+    "genre": "Mystery"
+  },
+  {
+    "query": "Two detectives hunt a serial killer whose crimes represent the seven deadly sins.",
+    "relevant_tmdb_ids": [
+      807
+    ],
+    "genre": "Mystery"
+  },
+  {
+    "query": "A young wizard and his friends resist an authoritarian teacher at their school.",
+    "relevant_tmdb_ids": [
+      675
+    ],
+    "genre": "Mystery"
+  },
+  {
+    "query": "Two people rebuilding their lives after mental-health struggles find an unexpected connection.",
+    "relevant_tmdb_ids": [
+      82693
+    ],
+    "genre": "Romance"
+  },
+  {
+    "query": "A misunderstood fairy curses a princess, then forms a protective bond with her.",
+    "relevant_tmdb_ids": [
+      102651
+    ],
+    "genre": "Romance"
+  },
+  {
+    "query": "A lonely writer falls for an operating system designed to meet his emotional needs.",
+    "relevant_tmdb_ids": [
+      152601
+    ],
+    "genre": "Romance"
+  },
+  {
+    "query": "A Midwestern newcomer is drawn into a wealthy neighbor's lavish world and doomed romance.",
+    "relevant_tmdb_ids": [
+      64682
+    ],
+    "genre": "Romance"
+  },
+  {
+    "query": "Two teenagers with cancer fall in love and travel to meet an author.",
+    "relevant_tmdb_ids": [
+      222935
+    ],
+    "genre": "Romance"
+  },
+  {
+    "query": "A hacker discovers reality is a simulation and joins rebels fighting machine control.",
+    "relevant_tmdb_ids": [
+      603
+    ],
+    "genre": "Science Fiction"
+  },
+  {
+    "query": "A captured weapons maker builds an armored suit to escape and defend others.",
+    "relevant_tmdb_ids": [
+      1726
+    ],
+    "genre": "Science Fiction"
+  },
+  {
+    "query": "A dinosaur theme park loses control when a genetically engineered predator escapes.",
+    "relevant_tmdb_ids": [
+      135397
+    ],
+    "genre": "Science Fiction"
+  },
+  {
+    "query": "A law regulating heroes divides two former allies and forces them into battle.",
+    "relevant_tmdb_ids": [
+      271110
+    ],
+    "genre": "Science Fiction"
+  },
+  {
+    "query": "A sickly Brooklyn man volunteers for a wartime experiment and becomes a super-soldier.",
+    "relevant_tmdb_ids": [
+      1771
+    ],
+    "genre": "Science Fiction"
+  },
+  {
+    "query": "Two high-school students from different cliques discover they share a love of singing.",
+    "relevant_tmdb_ids": [
+      10947
+    ],
+    "genre": "TV Movie"
+  },
+  {
+    "query": "A tornado sweeps man-eating sharks into Los Angeles and floods the city.",
+    "relevant_tmdb_ids": [
+      205321
+    ],
+    "genre": "TV Movie"
+  },
+  {
+    "query": "A boy searches for Christmas's meaning while his friends focus on holiday customs.",
+    "relevant_tmdb_ids": [
+      13187
+    ],
+    "genre": "TV Movie"
+  },
+  {
+    "query": "An awkward accountant hires a dating coach who is his old high-school crush.",
+    "relevant_tmdb_ids": [
+      158150
+    ],
+    "genre": "TV Movie"
+  },
+  {
+    "query": "A frontier family continues west as they build a new homestead.",
+    "relevant_tmdb_ids": [
+      22488
+    ],
+    "genre": "TV Movie"
+  },
+  {
+    "query": "A secret agent investigates a global conspiracy after a cyberattack targets his agency.",
+    "relevant_tmdb_ids": [
+      37724
+    ],
+    "genre": "Thriller"
+  },
+  {
+    "query": "A frontiersman seeks revenge after a bear mauling and abandonment by his companions.",
+    "relevant_tmdb_ids": [
+      281957
+    ],
+    "genre": "Thriller"
+  },
+  {
+    "query": "An astronaut struggles to survive after debris destroys her shuttle.",
+    "relevant_tmdb_ids": [
+      49047
+    ],
+    "genre": "Thriller"
+  },
+  {
+    "query": "A young archer becomes a symbol of rebellion against an oppressive regime.",
+    "relevant_tmdb_ids": [
+      131631
+    ],
+    "genre": "Thriller"
+  },
+  {
+    "query": "Illusionists perform elaborate bank robberies while detectives pursue their crew.",
+    "relevant_tmdb_ids": [
+      75656
+    ],
+    "genre": "Thriller"
+  },
+  {
+    "query": "A small Spartan force defends a mountain pass against an enormous Persian army.",
+    "relevant_tmdb_ids": [
+      1271
+    ],
+    "genre": "War"
+  },
+  {
+    "query": "A Navy SEAL sniper tries to protect fellow soldiers during the Iraq War.",
+    "relevant_tmdb_ids": [
+      190859
+    ],
+    "genre": "War"
+  },
+  {
+    "query": "An American tank crew faces brutal combat in Germany near the end of World War II.",
+    "relevant_tmdb_ids": [
+      228150
+    ],
+    "genre": "War"
+  },
+  {
+    "query": "A young girl escapes a tyrannical home through a labyrinth and meets a faun.",
+    "relevant_tmdb_ids": [
+      1417
+    ],
+    "genre": "War"
+  },
+  {
+    "query": "A Trojan prince's affair with a queen sparks war between two ancient kingdoms.",
+    "relevant_tmdb_ids": [
+      652
+    ],
+    "genre": "War"
+  },
+  {
+    "query": "Bounty hunters shelter from a blizzard and uncover betrayal at an isolated stopover.",
+    "relevant_tmdb_ids": [
+      273248
+    ],
+    "genre": "Western"
+  },
+  {
+    "query": "Three gunslingers race to find buried gold during the American Civil War.",
+    "relevant_tmdb_ids": [
+      429
+    ],
+    "genre": "Western"
+  },
+  {
+    "query": "A Texas Ranger hunts outlaws with help from a masked avenger and his Native American companion.",
+    "relevant_tmdb_ids": [
+      57201
+    ],
+    "genre": "Western"
+  },
+  {
+    "query": "A chameleon becomes sheriff in a lawless desert town after getting lost.",
+    "relevant_tmdb_ids": [
+      44896
+    ],
+    "genre": "Western"
+  },
+  {
+    "query": "A determined girl hires a tough marshal to pursue her father's killer.",
+    "relevant_tmdb_ids": [
+      44264
+    ],
+    "genre": "Western"
+  }
+]
