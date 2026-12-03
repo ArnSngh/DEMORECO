@@ -73,7 +73,10 @@ class PostgresMovieEmbeddingRepository:
             ) from error
 
         try:
-            pool = self._get_pool(self._pool_factory or ConnectionPool)
+            pool = self._get_pool(
+                self._pool_factory or ConnectionPool,
+                ConnectionPool.check_connection,
+            )
             with pool.connection() as connection:
                 yield connection
         except PoolTimeout:
@@ -88,7 +91,7 @@ class PostgresMovieEmbeddingRepository:
                 f"PostgreSQL operation failed: {diagnostic}"
             ) from None
 
-    def _get_pool(self, pool_factory):
+    def _get_pool(self, pool_factory, connection_check):
         if self._pool is None:
             with self._pool_lock:
                 if self._pool is None:
@@ -98,6 +101,7 @@ class PostgresMovieEmbeddingRepository:
                             "sslmode": "require",
                             "connect_timeout": 10,
                         },
+                        check=connection_check,
                         min_size=1,
                         max_size=5,
                         timeout=10,
@@ -105,6 +109,11 @@ class PostgresMovieEmbeddingRepository:
                     )
                     self._pool.open(wait=False)
         return self._pool
+
+    def ping(self) -> None:
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1", ())
 
     def _safe_diagnostic(self, error: Exception, database_url: str) -> str:
         sqlstate = getattr(error, "sqlstate", None)
@@ -231,6 +240,172 @@ class PostgresMovieEmbeddingRepository:
             }
             for row in rows
         ]
+
+    def get_movie_details(self, tmdb_id: int) -> dict | None:
+        if (
+            isinstance(tmdb_id, bool)
+            or not isinstance(tmdb_id, int)
+            or tmdb_id <= 0
+        ):
+            return None
+        query = """
+            SELECT tmdb_id, title, genres, overview
+            FROM movies
+            WHERE tmdb_id = %s
+        """
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, (tmdb_id,))
+                rows = self._fetch_dicts(cursor)
+        if not rows:
+            return None
+        rows[0]["tmdb_id"] = int(rows[0]["tmdb_id"])
+        return rows[0]
+
+    def get_movies_by_ids(self, tmdb_ids: list[int]) -> list[dict]:
+        unique_ids = list(
+            dict.fromkeys(
+                movie_id
+                for movie_id in tmdb_ids
+                if isinstance(movie_id, int)
+                and not isinstance(movie_id, bool)
+                and movie_id > 0
+            )
+        )
+        if not unique_ids:
+            return []
+        query = """
+            SELECT tmdb_id, title, genres, overview
+            FROM movies
+            WHERE tmdb_id = ANY(%s)
+        """
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, (unique_ids,))
+                rows = self._fetch_dicts(cursor)
+        movies_by_id = {int(row["tmdb_id"]): row for row in rows}
+        return [
+            movies_by_id[movie_id]
+            for movie_id in unique_ids
+            if movie_id in movies_by_id
+        ]
+
+    def get_movie_with_metadata(self, tmdb_id: int) -> dict | None:
+        rows = self.get_movies_with_metadata_by_ids([tmdb_id])
+        return rows[0] if rows else None
+
+    def get_movies_with_metadata_by_ids(
+        self, tmdb_ids: list[int]
+    ) -> list[dict]:
+        unique_ids = list(
+            dict.fromkeys(
+                movie_id
+                for movie_id in tmdb_ids
+                if isinstance(movie_id, int)
+                and not isinstance(movie_id, bool)
+                and movie_id > 0
+            )
+        )
+        if not unique_ids:
+            return []
+        query = """
+            SELECT tmdb_id, title, genres, overview, tmdb_title,
+                   tmdb_overview, tmdb_genres, genre_ids, poster_path,
+                   backdrop_path, release_date, vote_average, vote_count,
+                   popularity, tmdb_metadata_updated_at
+            FROM movies
+            WHERE tmdb_id = ANY(%s)
+        """
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, (unique_ids,))
+                rows = self._fetch_dicts(cursor)
+        movies_by_id = {int(row["tmdb_id"]): row for row in rows}
+        return [
+            movies_by_id[movie_id]
+            for movie_id in unique_ids
+            if movie_id in movies_by_id
+        ]
+
+    def list_movies(
+        self,
+        limit: int = 20,
+        genre_id: int | None = None,
+        year: int | None = None,
+    ) -> list[dict]:
+        if limit <= 0:
+            return []
+        query = """
+            SELECT tmdb_id, title, genres, overview, tmdb_title,
+                   tmdb_overview, tmdb_genres, genre_ids, poster_path,
+                   backdrop_path, release_date, vote_average, vote_count,
+                   popularity, tmdb_metadata_updated_at
+            FROM movies
+            WHERE (%s::BIGINT IS NULL OR %s = ANY(genre_ids))
+              AND (%s::INTEGER IS NULL OR EXTRACT(YEAR FROM release_date) = %s)
+            ORDER BY popularity DESC NULLS LAST,
+                     vote_average DESC NULLS LAST,
+                     tmdb_id
+            LIMIT %s
+        """
+        parameters = (genre_id, genre_id, year, year, limit)
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, parameters)
+                return self._fetch_dicts(cursor)
+
+    def update_tmdb_metadata(self, movie: dict) -> bool:
+        query = """
+            UPDATE movies
+            SET tmdb_title = %s,
+                tmdb_overview = %s,
+                tmdb_genres = %s,
+                genre_ids = %s,
+                poster_path = %s,
+                backdrop_path = %s,
+                release_date = %s,
+                vote_average = %s,
+                vote_count = %s,
+                popularity = %s,
+                tmdb_metadata_updated_at = now()
+            WHERE tmdb_id = %s
+            RETURNING tmdb_id
+        """
+        parameters = (
+            movie["tmdb_title"],
+            movie["tmdb_overview"],
+            movie["tmdb_genres"],
+            movie["genre_ids"],
+            movie["poster_path"],
+            movie["backdrop_path"],
+            movie["release_date"],
+            movie["vote_average"],
+            movie["vote_count"],
+            movie["popularity"],
+            movie["tmdb_id"],
+        )
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, parameters)
+                return bool(cursor.fetchall())
+
+    def list_tmdb_refresh_candidates(
+        self, limit: int = 100, stale_days: int = 30
+    ) -> list[int]:
+        if limit <= 0 or stale_days < 0:
+            return []
+        query = """
+            SELECT tmdb_id
+            FROM movies
+            WHERE tmdb_metadata_updated_at IS NULL
+               OR tmdb_metadata_updated_at < now() - (%s * INTERVAL '1 day')
+            ORDER BY tmdb_metadata_updated_at NULLS FIRST, tmdb_id
+            LIMIT %s
+        """
+        with self._connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, (stale_days, limit))
+                return [int(row[0]) for row in cursor.fetchall()]
 
     def existing_embedding_hashes(
         self, tmdb_ids: list[int], model_id: str

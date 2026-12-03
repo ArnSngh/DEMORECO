@@ -8,6 +8,9 @@ venv/
 .venv/
 env/
 ENV/
+node_modules/
+.vercel/
+npm-debug.log*
 
 # Python bytecode and test/tool caches
 __pycache__/

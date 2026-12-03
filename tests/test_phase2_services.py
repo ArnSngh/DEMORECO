@@ -252,6 +252,8 @@ def test_postgres_embedding_upsert_passes_values_as_parameters():
 
 
 def test_postgres_connection_requires_ssl_and_sets_a_timeout():
+    from psycopg_pool import ConnectionPool
+
     pool_calls = []
 
     class FakePool:
@@ -274,6 +276,7 @@ def test_postgres_connection_requires_ssl_and_sets_a_timeout():
         "sslmode": "require",
         "connect_timeout": 10,
     }
+    assert pool_calls[0]["check"] == ConnectionPool.check_connection
 
 
 def test_postgres_repository_reuses_pool_and_preserves_search_order():
@@ -328,6 +331,113 @@ def test_postgres_repository_reuses_pool_and_preserves_search_order():
         "sslmode": "require",
         "connect_timeout": 10,
     }
+
+
+def test_postgres_catalog_hydration_uses_parameters_and_preserves_rank_order():
+    cursor = FakeCursor(
+        rows=[
+            (
+                1,
+                "Arrival",
+                "Drama",
+                "Contact",
+                "",
+                "",
+                "",
+                [],
+                None,
+                None,
+                None,
+                None,
+                0,
+                None,
+                None,
+            ),
+            (
+                2,
+                "Dune",
+                "Science Fiction",
+                "Desert",
+                "",
+                "",
+                "",
+                [],
+                None,
+                None,
+                None,
+                None,
+                0,
+                None,
+                None,
+            ),
+        ],
+        description=tuple(
+            (column,)
+            for column in (
+                "tmdb_id",
+                "title",
+                "genres",
+                "overview",
+                "tmdb_title",
+                "tmdb_overview",
+                "tmdb_genres",
+                "genre_ids",
+                "poster_path",
+                "backdrop_path",
+                "release_date",
+                "vote_average",
+                "vote_count",
+                "popularity",
+                "tmdb_metadata_updated_at",
+            )
+        ),
+    )
+    repository = PostgresMovieEmbeddingRepository(
+        "postgresql://localhost/test",
+        connection_factory=lambda: FakeConnection(cursor),
+    )
+
+    movies = repository.get_movies_with_metadata_by_ids([2, 1, 2, True, -5])
+
+    assert [movie["tmdb_id"] for movie in movies] == [2, 1]
+    assert cursor.parameters == ([2, 1],)
+    assert "tmdb_id = ANY(%s)" in cursor.query
+
+
+def test_postgres_catalog_filters_and_metadata_updates_are_parameterized():
+    cursor = FakeCursor()
+    repository = PostgresMovieEmbeddingRepository(
+        "postgresql://localhost/test",
+        connection_factory=lambda: FakeConnection(cursor),
+    )
+
+    assert repository.list_movies(limit=12, genre_id=18, year=2021) == []
+    assert cursor.parameters == (18, 18, 2021, 2021, 12)
+    assert "%s" in cursor.query
+    cursor.rows = [(12,)]
+    assert repository.list_tmdb_refresh_candidates(limit=12, stale_days=30) == [
+        12
+    ]
+
+    cursor.rows = [(12,)]
+    metadata = {
+        "tmdb_id": 12,
+        "tmdb_title": "A Movie",
+        "tmdb_overview": "A story.",
+        "tmdb_genres": "Drama",
+        "genre_ids": [18],
+        "poster_path": "/poster.jpg",
+        "backdrop_path": "/backdrop.jpg",
+        "release_date": "2021-01-01",
+        "vote_average": 7.5,
+        "vote_count": 40,
+        "popularity": 12.2,
+    }
+
+    assert repository.update_tmdb_metadata(metadata) is True
+    assert cursor.parameters[-1] == 12
+    assert "RETURNING tmdb_id" in cursor.query
+    assert "A Movie" not in cursor.query
 
 
 def test_postgres_connection_error_is_actionable_without_leaking_details(caplog):

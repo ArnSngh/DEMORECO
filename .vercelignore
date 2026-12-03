@@ -1,0 +1,15 @@
+.env
+.env.*
+.git
+.venv
+venv
+node_modules
+tests
+data
+evaluation
+migrations
+*.csv
+*.py
+requirements*.txt
+Procfile
+README.md

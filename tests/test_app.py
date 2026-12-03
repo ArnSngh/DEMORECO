@@ -50,7 +50,7 @@ def test_homepage_still_renders(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Netflix Clone" in response.data
+    assert b"DEMORECO" in response.data
 
 
 def test_health_endpoint(client):

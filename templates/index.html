@@ -3,38 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Netflix Clone</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <meta name="theme-color" content="#090b10">
+    <meta name="description" content="Find your next favorite film with DEMORECO's AI-powered movie discovery.">
+    <title>DEMORECO — Find your next favorite</title>
+    <link rel="stylesheet" href="../static/style.css">
 </head>
 <body>
-    <!-- Background Video -->
-    <video autoplay muted loop id="background-video">
-        <source src="/static/avatar.mp4" type="video/mp4">
-        Your browser does not support the video tag.
+    <video autoplay muted loop playsinline id="background-video" aria-hidden="true">
+        <source src="../static/avatar.mp4" type="video/mp4">
     </video>
+    <div class="page-shade" aria-hidden="true"></div>
 
-    <!-- Header -->
-    <header>
-        <div id="logo">NETFLIX</div>
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="DEMORECO home">DEMO<span>RECO</span></a>
+        <nav class="header-actions" aria-label="Account">
+            <span id="account-label" class="account-label">Guest</span>
+            <button id="watchlist-toggle" class="button button-quiet" type="button" hidden>My watchlist</button>
+            <button id="auth-open" class="button button-outline" type="button">Sign in</button>
+            <button id="auth-logout" class="button button-outline" type="button" hidden>Sign out</button>
+        </nav>
     </header>
 
-    <!-- Search Bar -->
-    <div class="search-container">
-        <div class="search-bar">
-            <input type="text" id="search-input" placeholder="Search for a movie...">
-            <button id="search-button" title="Search"><i class="fas fa-search"></i></button>
-        </div>
-    </div>
+    <main>
+        <section class="hero" aria-labelledby="hero-title">
+            <p class="eyebrow">YOUR NEXT MOVIE NIGHT STARTS HERE</p>
+            <h1 id="hero-title">A good story<br><span>finds its way to you.</span></h1>
+            <p class="hero-copy">Search by title or mood. Explore recommendations powered by your favorite stories.</p>
 
-    <!-- Movies Section -->
-    <div class="movies-container">
-        <h2>Popular Movies</h2>
-        <div class="movies-grid" id="movies-grid">
-            <!-- Movie recommendations will appear here -->
-        </div>
-    </div>
+            <form id="search-form" class="search-panel">
+                <label class="sr-only" for="search-input">Movie title or description</label>
+                <input id="search-input" name="query" type="search" maxlength="200" placeholder="Try “a clever space adventure”…" autocomplete="off">
+                <button class="button button-primary search-submit" type="submit">Discover</button>
+            </form>
 
-    <script src="/static/script.js"></script>
+            <div class="filter-row" aria-label="Movie search filters">
+                <label>
+                    <span class="sr-only">Genre</span>
+                    <select id="genre-filter" aria-label="Filter by genre">
+                        <option value="">All genres</option>
+                    </select>
+                </label>
+                <label>
+                    <span class="sr-only">Release year</span>
+                    <input id="year-filter" type="number" min="1888" max="2100" inputmode="numeric" placeholder="Any year" aria-label="Filter by release year">
+                </label>
+                <label>
+                    <span class="sr-only">Recommendation method</span>
+                    <select id="method-filter" aria-label="Recommendation method">
+                        <option value="hybrid">Balanced search</option>
+                        <option value="tfidf">Title match</option>
+                        <option value="semantic">Meaning match</option>
+                    </select>
+                </label>
+                <button id="clear-filters" class="button button-quiet" type="button">Clear filters</button>
+            </div>
+            <p id="page-status" class="status-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="content-section" aria-labelledby="results-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">HANDPICKED FOR YOUR SEARCH</p>
+                    <h2 id="results-heading">Popular movies</h2>
+                </div>
+                <button id="personalized-button" class="button button-quiet" type="button" hidden>Use my preferences</button>
+            </div>
+            <div id="movies-grid" class="movies-grid" aria-live="polite"></div>
+        </section>
+
+        <section id="watchlist-section" class="content-section" aria-labelledby="watchlist-heading" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SAVED FOR LATER</p>
+                    <h2 id="watchlist-heading">My watchlist</h2>
+                </div>
+            </div>
+            <div id="watchlist-grid" class="movies-grid"></div>
+        </section>
+
+        <section class="discovery-grid">
+            <section class="content-section assistant-panel" aria-labelledby="assistant-heading">
+                <p class="eyebrow">A LITTLE HELP FROM AI</p>
+                <h2 id="assistant-heading">Tell me what you're in the mood for.</h2>
+                <p class="section-copy">Ask for a kind of story, a feeling, or a movie similar to one you love.</p>
+                <form id="chat-form" class="chat-form">
+                    <label class="sr-only" for="chat-input">Ask the movie assistant</label>
+                    <textarea id="chat-input" rows="2" maxlength="2000" placeholder="Something uplifting, clever, and under two hours…"></textarea>
+                    <button class="button button-primary" type="submit">Ask DEMORECO</button>
+                </form>
+                <p id="chat-status" class="status-message" role="status" aria-live="polite"></p>
+                <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+            </section>
+
+            <details id="preferences-panel" class="content-section preferences-panel" hidden>
+                <summary>
+                    <span class="eyebrow">YOUR TASTE, YOUR CALL</span>
+                    <span class="summary-title">Manage preferences</span>
+                </summary>
+                <p class="section-copy">Your likes and dislikes help personalize suggestions. You can remove them whenever you like.</p>
+                <div id="genre-preference-controls" class="genre-preference-controls"></div>
+                <ul id="saved-preferences" class="saved-preferences"></ul>
+                <button id="delete-preferences" class="button button-danger" type="button">Delete my preferences</button>
+                <p id="preferences-status" class="status-message" role="status" aria-live="polite"></p>
+            </details>
+        </section>
+    </main>
+
+    <dialog id="auth-dialog" class="app-dialog">
+        <form id="auth-form" class="dialog-card">
+            <button class="dialog-close" type="button" data-close-dialog="auth-dialog" aria-label="Close sign in dialog">×</button>
+            <p class="eyebrow">WELCOME TO DEMORECO</p>
+            <h2>Your movie night, remembered.</h2>
+            <p class="section-copy">Sign in or create an account to save movies and personalize recommendations.</p>
+            <label for="auth-email">Email</label>
+            <input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+            <div class="dialog-actions">
+                <button class="button button-primary" type="submit" name="auth-action" value="login">Sign in</button>
+                <button class="button button-outline" type="submit" name="auth-action" value="signup">Create account</button>
+            </div>
+            <p id="auth-status" class="status-message" role="status" aria-live="polite"></p>
+        </form>
+    </dialog>
+
+    <dialog id="movie-dialog" class="app-dialog movie-dialog">
+        <article class="movie-detail-card">
+            <button class="dialog-close" type="button" data-close-dialog="movie-dialog" aria-label="Close movie details">×</button>
+            <div id="movie-detail-content"></div>
+            <div class="movie-actions">
+                <button id="movie-like" class="button button-outline" type="button">Like</button>
+                <button id="movie-dislike" class="button button-outline" type="button">Not for me</button>
+                <button id="movie-watchlist" class="button button-primary" type="button">Add to watchlist</button>
+            </div>
+            <section class="similar-section" aria-labelledby="similar-heading">
+                <h3 id="similar-heading">More like this</h3>
+                <div id="similar-grid" class="movies-grid compact-grid"></div>
+            </section>
+        </article>
+    </dialog>
+
+    <footer class="site-footer">
+        <span>DEMORECO</span>
+        <span>Discover stories worth staying in for.</span>
+    </footer>
+    <script type="module" src="../static/script.js"></script>
 </body>
 </html>
