@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "includeFiles": "{data/movies.csv,templates/**,static/**}",
+      "excludeFiles": "{tests/**,evaluation/**,migrations/**,scripts/**,tools/**,data/processed_movies.csv}"
+    }
+  }
+}
