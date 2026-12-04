@@ -29,6 +29,13 @@ jobs:
           cache: pip
           cache-dependency-path: vercel-prototype/backend/requirements.txt
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Resolve pinned requirements with uv
+        working-directory: vercel-prototype/backend
+        run: uv pip compile requirements.txt --output-file "$RUNNER_TEMP/uv-resolved-requirements.txt"
+
       - name: Install pinned backend requirements
         working-directory: vercel-prototype/backend
         env:
