@@ -18,6 +18,98 @@ class EmbeddingValidationError(EmbeddingError):
     pass
 
 
+class _OnnxSentenceEncoder:
+    def __init__(
+        self,
+        model_path: str,
+        tokenizer_path: str,
+        dimension: int,
+        max_sequence_length: int = 256,
+    ):
+        import onnxruntime
+        from tokenizers import Tokenizer
+
+        self.dimension = dimension
+        self.tokenizer = Tokenizer.from_file(tokenizer_path)
+        pad_id = self.tokenizer.token_to_id("[PAD]")
+        if pad_id is None:
+            raise EmbeddingModelUnavailable(
+                "The configured embedding tokenizer has no padding token."
+            )
+        self.tokenizer.enable_truncation(max_length=max_sequence_length)
+        self.tokenizer.enable_padding(
+            direction="right",
+            pad_id=pad_id,
+            pad_type_id=0,
+            pad_token="[PAD]",
+        )
+
+        session_options = onnxruntime.SessionOptions()
+        session_options.graph_optimization_level = (
+            onnxruntime.GraphOptimizationLevel.ORT_ENABLE_ALL
+        )
+        session_options.intra_op_num_threads = 1
+        session_options.inter_op_num_threads = 1
+        session_options.execution_mode = onnxruntime.ExecutionMode.ORT_SEQUENTIAL
+        self.session = onnxruntime.InferenceSession(
+            model_path,
+            sess_options=session_options,
+            providers=["CPUExecutionProvider"],
+        )
+        self.input_names = {item.name for item in self.session.get_inputs()}
+        if not {"input_ids", "attention_mask"}.issubset(self.input_names):
+            raise EmbeddingModelUnavailable(
+                "The configured ONNX model has unsupported inputs."
+            )
+
+    def encode(self, texts, batch_size=32, **_kwargs):
+        batches = [
+            texts[start : start + batch_size]
+            for start in range(0, len(texts), batch_size)
+        ]
+        return np.concatenate(
+            [self._encode_batch(batch) for batch in batches],
+            axis=0,
+        )
+
+    def _encode_batch(self, texts):
+        encodings = self.tokenizer.encode_batch(texts, add_special_tokens=True)
+        input_ids = np.asarray([item.ids for item in encodings], dtype=np.int64)
+        attention_mask = np.asarray(
+            [item.attention_mask for item in encodings], dtype=np.int64
+        )
+        token_type_ids = np.asarray(
+            [item.type_ids for item in encodings], dtype=np.int64
+        )
+        available_inputs = {
+            "input_ids": input_ids,
+            "attention_mask": attention_mask,
+            "token_type_ids": token_type_ids,
+        }
+        missing_inputs = self.input_names.difference(available_inputs)
+        if missing_inputs:
+            raise EmbeddingModelUnavailable(
+                "The configured ONNX model requires unsupported tokenizer inputs."
+            )
+
+        outputs = self.session.run(
+            None,
+            {name: available_inputs[name] for name in self.input_names},
+        )
+        token_embeddings = np.asarray(outputs[0], dtype=np.float32)
+        expected_shape = (len(texts), input_ids.shape[1], self.dimension)
+        if token_embeddings.shape != expected_shape:
+            raise EmbeddingValidationError(
+                f"ONNX model returned shape {token_embeddings.shape}; expected "
+                f"{expected_shape}."
+            )
+
+        mask = attention_mask.astype(np.float32)[..., np.newaxis]
+        summed = np.sum(token_embeddings * mask, axis=1)
+        counts = np.maximum(np.sum(mask, axis=1), 1.0)
+        return summed / counts
+
+
 def build_movie_document(movie: dict[str, Any]) -> str:
     parts = []
     for key, label in (
@@ -122,20 +214,51 @@ class SentenceTransformerEmbeddingService:
         if self._model is None:
             with self._model_lock:
                 if self._model is None:
-                    try:
-                        from sentence_transformers import SentenceTransformer
-                    except ImportError as error:
-                        raise EmbeddingModelUnavailable(
-                            "Sentence Transformers is not installed."
-                        ) from error
-                    try:
-                        self._model = SentenceTransformer(
-                            self.model_name,
-                            revision=self.revision,
-                            device="cpu",
-                        )
-                    except (OSError, RuntimeError) as error:
-                        raise EmbeddingModelUnavailable(
-                            "The configured embedding model could not be loaded."
-                        ) from error
+                    self._model = self._create_model()
         return self._model
+
+    def _create_model(self):
+        try:
+            from huggingface_hub import hf_hub_download
+            from huggingface_hub.errors import (
+                EntryNotFoundError,
+                HfHubHTTPError,
+                RevisionResolutionError,
+                XetDownloadError,
+            )
+        except ImportError as error:
+            raise EmbeddingModelUnavailable(
+                "Hugging Face Hub is not installed."
+            ) from error
+
+        try:
+            model_path = hf_hub_download(
+                repo_id=self.model_name,
+                filename="onnx/model.onnx",
+                revision=self.revision,
+            )
+            tokenizer_path = hf_hub_download(
+                repo_id=self.model_name,
+                filename="tokenizer.json",
+                revision=self.revision,
+            )
+            return _OnnxSentenceEncoder(
+                model_path=model_path,
+                tokenizer_path=tokenizer_path,
+                dimension=self.dimension,
+            )
+        except ImportError as error:
+            raise EmbeddingModelUnavailable(
+                "The ONNX embedding runtime is not installed."
+            ) from error
+        except (
+            EntryNotFoundError,
+            HfHubHTTPError,
+            OSError,
+            RevisionResolutionError,
+            RuntimeError,
+            XetDownloadError,
+        ) as error:
+            raise EmbeddingModelUnavailable(
+                "The configured embedding model could not be loaded."
+            ) from error

@@ -3,7 +3,7 @@ import os
 
 workers = int(os.getenv("WEB_CONCURRENCY", "1"))
 worker_class = "gthread"
-threads = int(os.getenv("GUNICORN_THREADS", "4"))
+threads = int(os.getenv("GUNICORN_THREADS", "2"))
 timeout = 120
 graceful_timeout = 30
 keepalive = 5

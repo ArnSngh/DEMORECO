@@ -9,7 +9,7 @@ cinematic background video and original CSV datasets are retained.
 
 ```text
 Browser (Vercel static frontend or Flask-served frontend)
-  ├─ Catalog/search APIs ──> Flask ──> TF-IDF / semantic / hybrid services
+  ├─ Catalog/search APIs ──> Flask ──> TF-IDF / ONNX semantic / hybrid services
   │                                      └─> Supabase PostgreSQL + pgvector
   ├─ AI chat ──────────────> Flask ──> Groq tool calls ──> canonical DB records
   ├─ Sign-up/sign-in ──────────────────> Supabase Auth
@@ -87,7 +87,9 @@ npm.cmd run dev
 | `AGENT_RATE_LIMIT_PER_MINUTE` | No | Per-process agent limit; defaults to 10 requests per minute and client |
 | `VITE_API_BASE_URL` | Vercel required | Absolute Render API origin, without a trailing slash |
 | `MOVIES_CSV` | No | CSV path; defaults to `data/movies.csv` |
-| `EMBEDDING_MODEL_REVISION` | No | Pinned Sentence Transformers model revision |
+| `EMBEDDING_MODEL_REVISION` | No | Immutable revision of the pinned ONNX embedding model |
+| `EMBEDDING_BATCH_SIZE` | No | Documents per local embedding batch |
+| `HF_HOME` | No | Hugging Face model cache directory; Render uses ephemeral `/tmp` |
 | `HYBRID_TFIDF_WEIGHT` | No | TF-IDF Reciprocal Rank Fusion weight |
 | `HYBRID_SEMANTIC_WEIGHT` | No | Semantic Reciprocal Rank Fusion weight |
 
@@ -99,6 +101,11 @@ by `/api/config` or sent to the browser. Set `SUPABASE_URL` to the exact HTTPS
 Project URL shown in Supabase; its hostname must resolve in DNS.
 
 See [.env.example](./.env.example) for names and non-secret defaults.
+Semantic inference uses the same pinned `all-MiniLM-L6-v2` ONNX model,
+tokenizer, 384-dimensional mean pooling, and normalized vectors as the previous
+Sentence Transformers path. It downloads the model at process startup and
+caches it under `HF_HOME`; existing pgvector rows retain the same model ID and
+do not require re-ingestion.
 
 ## Database setup
 
@@ -209,12 +216,22 @@ edge or shared-store rate limiter for a global quota.
    `CORS_ALLOWED_ORIGINS` in the Render dashboard. Configure exact Vercel
    production and preview origins only when needed.
 3. Keep `TRUST_PROXY_HEADERS=true` for Render's reverse proxy. Gunicorn
-   defaults to one threaded worker and warms the cached Sentence Transformers
-   model once before serving requests. Each additional worker loads another
-   model copy, so raise `WEB_CONCURRENCY` only with enough memory.
+   defaults to one worker and two threads, with a two-connection PostgreSQL
+   pool. It warms the cached CPU ONNX model once before serving requests.
+   Keep `WEB_CONCURRENCY=1`; each additional worker loads another model copy.
 4. Confirm Render's `/ready` check succeeds. Verify the migration state of the
    target database and apply only missing SQL migrations; run
    ingestion/enrichment as controlled, one-time tasks.
+
+Render Free is configured explicitly because it is a zero-cost prototype tier,
+not a production-availability tier: it has 512 MiB RAM, 0.1 CPU, spins down
+after inactivity, and uses an ephemeral filesystem. ONNX removes the large
+PyTorch runtime and preserves the embedding space, but first-start model
+download and limited CPU still affect cold starts and response latency.
+Validate peak memory on the actual Render instance before relying on semantic
+search. For production traffic, uptime, or predictable latency, the Free
+service is a hard platform limitation rather than something application code
+can eliminate.
 
 ### Vercel frontend
 

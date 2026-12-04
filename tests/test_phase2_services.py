@@ -1,5 +1,4 @@
 from concurrent.futures import ThreadPoolExecutor
-from types import ModuleType
 
 import numpy as np
 import pandas as pd
@@ -8,6 +7,7 @@ import pytest
 from embedding_service import (
     EmbeddingValidationError,
     SentenceTransformerEmbeddingService,
+    _OnnxSentenceEncoder,
     build_movie_document,
     normalize_embedding,
 )
@@ -104,20 +104,57 @@ def test_embedding_service_rejects_model_output_with_wrong_shape():
         service.embed_query("query")
 
 
+def test_onnx_encoder_mean_pools_only_non_padding_tokens():
+    class Encoding:
+        def __init__(self, ids, mask):
+            self.ids = ids
+            self.attention_mask = mask
+            self.type_ids = [0] * len(ids)
+
+    class Tokenizer:
+        def encode_batch(self, texts, add_special_tokens):
+            assert add_special_tokens is True
+            return [
+                Encoding([101, 102, 0], [1, 1, 0]),
+                Encoding([101, 102, 103], [1, 1, 1]),
+            ]
+
+    class Session:
+        def run(self, _outputs, inputs):
+            assert inputs["input_ids"].shape == (2, 3)
+            hidden = np.zeros((2, 3, 384), dtype=np.float32)
+            hidden[:, 0, :] = 2
+            hidden[:, 1, :] = 4
+            hidden[:, 2, :] = 99
+            return [hidden]
+
+    encoder = _OnnxSentenceEncoder.__new__(_OnnxSentenceEncoder)
+    encoder.dimension = 384
+    encoder.tokenizer = Tokenizer()
+    encoder.session = Session()
+    encoder.input_names = {
+        "input_ids",
+        "attention_mask",
+        "token_type_ids",
+    }
+
+    vectors = encoder.encode(["first", "second"])
+
+    assert vectors[:, 0].tolist() == pytest.approx([3.0, 35.0])
+
+
 def test_embedding_model_is_loaded_once_for_concurrent_first_use(monkeypatch):
     load_count = []
-
-    class Model:
-        def __init__(self, *_args, **_kwargs):
-            load_count.append(1)
-
-    module = ModuleType("sentence_transformers")
-    module.SentenceTransformer = Model
-    monkeypatch.setitem(__import__("sys").modules, "sentence_transformers", module)
     service = SentenceTransformerEmbeddingService(
         "test-model",
         "a" * 40,
     )
+
+    def create_model():
+        load_count.append(1)
+        return object()
+
+    monkeypatch.setattr(service, "_create_model", create_model)
 
     with ThreadPoolExecutor(max_workers=8) as executor:
         models = list(executor.map(lambda _index: service._load_model(), range(8)))
@@ -326,7 +363,7 @@ def test_postgres_repository_reuses_pool_and_preserves_search_order():
     assert len(pool_calls) == 1
     assert pool_calls[0]["open_calls"] == [False]
     assert pool_calls[0]["kwargs"]["min_size"] == 1
-    assert pool_calls[0]["kwargs"]["max_size"] == 5
+    assert pool_calls[0]["kwargs"]["max_size"] == 2
     assert pool_calls[0]["kwargs"]["kwargs"] == {
         "sslmode": "require",
         "connect_timeout": 10,

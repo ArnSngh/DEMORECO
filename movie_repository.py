@@ -103,7 +103,7 @@ class PostgresMovieEmbeddingRepository:
                         },
                         check=connection_check,
                         min_size=1,
-                        max_size=5,
+                        max_size=2,
                         timeout=10,
                         open=False,
                     )

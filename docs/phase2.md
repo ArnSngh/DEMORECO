@@ -14,9 +14,9 @@ The index uses `vector_cosine_ops`, matching the `<=>` cosine-distance operator 
 
 ## Embedding pipeline
 
-The encoder uses `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. Documents are assembled in title, genres, overview order, skipping missing values and normalizing whitespace. Queries use the same encoder. Both are checked for a finite, non-zero vector of exactly 384 dimensions and L2-normalized before storage or retrieval.
+The encoder uses the pinned `sentence-transformers/all-MiniLM-L6-v2` ONNX model and tokenizer at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. ONNX Runtime executes on CPU with one intra-op and inter-op thread; attention-mask mean pooling reproduces the original Sentence Transformers output. A parity check across 100 original catalog documents measured minimum cosine similarity `0.999999881` and maximum absolute difference `1.80e-7` against the previous runtime. Documents are assembled in title, genres, overview order, skipping missing values and normalizing whitespace. Queries use the same encoder. Both are checked for a finite, non-zero vector of exactly 384 dimensions and L2-normalized before storage or retrieval.
 
-The model is loaded lazily once per application worker and protected against concurrent duplicate initialization. The repository keeps a thread-safe psycopg connection pool per worker (one warm connection, up to five concurrent connections), reusing TLS/database sessions between searches.
+The approximately 90.4 MB ONNX model is downloaded at worker startup and cached under `HF_HOME`, then loaded once per application worker with concurrent initialization protected by a lock. Existing vector rows keep the same model ID and do not require re-ingestion. The repository keeps a thread-safe psycopg connection pool per worker (one warm connection, up to two concurrent connections), reusing TLS/database sessions between searches.
 
 Run the batch ingestion after applying migrations and setting `DATABASE_URL`:
 
@@ -56,7 +56,7 @@ Ranks are one-based; movies absent from one result list contribute only the othe
 python -m evaluation.evaluate_retrieval --k 5
 ```
 
-The evaluator compares TF-IDF, semantic, and hybrid top-50 retrieval, reports Precision@5, Recall@5, MRR, NDCG@5, mean latency, and median latency, and appends each run to `evaluation/results.jsonl`. It records model initialization and connection-pool warm-up separately from query latency, then reuses each query embedding between semantic and hybrid evaluation. The results file is ignored by Git. Evaluation needs the migrations, populated embeddings, `DATABASE_URL`, and a locally available model snapshot.
+The evaluator compares TF-IDF, semantic, and hybrid top-50 retrieval, reports Precision@5, Recall@5, MRR, NDCG@5, mean latency, and median latency, and appends each run to `evaluation/results.jsonl`. It records model initialization and connection-pool warm-up separately from query latency, then reuses each query embedding between semantic and hybrid evaluation. The results file is ignored by Git. Evaluation needs the migrations, populated embeddings, `DATABASE_URL`, and network access to download the pinned model on first use; subsequent runs use the configured cache.
 
 The database integration test is separate and skipped unless explicitly enabled:
 

@@ -2,6 +2,7 @@ services:
   - type: web
     name: demoreco-api
     runtime: python
+    plan: free
     autoDeploy: false
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn --config gunicorn.conf.py --bind 0.0.0.0:$PORT app:app
@@ -13,6 +14,12 @@ services:
         value: "false"
       - key: TRUST_PROXY_HEADERS
         value: "true"
+      - key: HF_HOME
+        value: /tmp/huggingface
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: GUNICORN_THREADS
+        value: "2"
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL

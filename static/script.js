@@ -135,6 +135,11 @@ function setStatus(element, message, isError = false) {
 }
 
 function apiUrl(path) {
+    if (buildEnv.PROD === true && !apiBaseUrl) {
+        throw new Error(
+            "The backend URL is missing or invalid. Set VITE_API_BASE_URL in Vercel.",
+        );
+    }
     return `${apiBaseUrl}${path}`;
 }
 
@@ -143,7 +148,14 @@ async function readJsonResponse(response) {
     try {
         payload = await response.json();
     } catch {
-        payload = {};
+        if (response.status === 204) {
+            return {};
+        }
+        throw new Error(
+            response.ok
+                ? "The backend returned an invalid response. Check VITE_API_BASE_URL."
+                : `The request failed (${response.status}).`,
+        );
     }
     if (!response.ok) {
         throw new Error(
